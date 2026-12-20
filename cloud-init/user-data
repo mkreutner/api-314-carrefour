@@ -1,0 +1,20 @@
+#cloud-config
+# Configuration de premier démarrage du Pi 4 d'API-314
+
+hostname: api-314
+manage_etc_hosts: true
+timezone: Europe/Paris
+
+users:
+  - name: admin
+    groups: users,adm,dialout,audio,netdev,video,plugdev,cdrom,games,input,gpio,spi,i2c,render,sudo
+    shell: /bin/bash
+    # Pas de mot de passe : connexion par clé SSH uniquement
+    lock_passwd: true
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKSZ5rIGyTF4Yd109SsrN8S5ylolDYP2hmRUlLY7pzOC Michel Kreutner
+    sudo: ALL=(ALL) NOPASSWD:ALL
+
+enable_ssh: true
+# Refuse les mots de passe en SSH
+ssh_pwauth: false

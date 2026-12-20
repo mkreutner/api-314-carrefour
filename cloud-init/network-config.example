@@ -1,0 +1,15 @@
+# Modèle de configuration réseau du Pi 4 d'API-314
+# Copier ce fichier vers "network-config", puis remplacer les deux valeurs fictives
+network:
+  version: 2
+  wifis:
+    renderer: NetworkManager
+    wlan0:
+      dhcp4: true
+      # Code pays du lieu d'utilisation
+      regulatory-domain: "FR"
+      access-points:
+        "NOM_DU_RESEAU":
+          password: "MOT_DE_PASSE"
+      # Ne bloque pas le démarrage si le Wi-Fi est absent
+      optional: true
