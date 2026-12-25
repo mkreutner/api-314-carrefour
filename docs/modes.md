@@ -47,7 +47,7 @@ Les termes du document :
 | **Auto** | Par défaut | Cycle normal | - |
 | **Manuel** | Sélecteur sur l'armoire | Jaune clignotant d'attente, puis pas à pas | Sélecteur + acquittement, tout rouge, cycle auto |
 | **Maintenance** | Sélecteur sur l'armoire | Jaune clignotant général | Sélecteur + acquittement, tout rouge, cycle auto |
-| **Défaut général** | Une des 4 causes de défaut | Jaune clignotant général | Acquittement, tout rouge, cycle auto |
+| **Défaut général** | Une des 4 causes de défaut | Jaune clignotant général | Acquittement, puis le mode du sélecteur |
 
 La marche sur batterie n'est pas un mode comme les autres : c'est un état de l'alimentation, décrit en section 8.
 
@@ -89,9 +89,11 @@ stateDiagram-v2
     ManuelAttente --> DefautGeneral: cause de défaut détectée
     ManuelPas --> DefautGeneral: cause de défaut détectée
     DefautGeneral --> ToutRouge: acquittement, cause absente, sélecteur sur auto
+    DefautGeneral --> ManuelAttente: acquittement, cause absente, sélecteur sur manuel
+    DefautGeneral --> Maintenance: acquittement, cause absente, sélecteur sur maintenance
 ```
 
-Ce diagramme ne montre pas la marche sur batterie, ni la sortie d'un défaut général quand le sélecteur n'est pas sur "auto" : ces transitions restent à préciser.
+Ce diagramme ne montre pas la marche sur batterie : ses transitions restent à préciser.
 
 ## 4. Mode auto
 
@@ -176,8 +178,16 @@ Seules les lampes rouges sont surveillées. Un vert ou un jaune grillé ne décl
 | Le défaut reste mémorisé même si la cause disparaît | (choix) |
 | La sortie demande un acquittement par un opérateur | (choix) |
 | L'acquittement est refusé tant que la cause est présente | (choix) |
-| Après un acquittement accepté, sélecteur sur "auto" : tout rouge, puis cycle auto | (choix) |
-| Après un acquittement accepté, sélecteur sur "manuel" ou "maintenance" : **à préciser** | - |
+| Après un acquittement accepté, l'automate applique la position du sélecteur | (choix) |
+| Pendant un défaut général, tourner le sélecteur ne change rien aux feux : sa position ne compte qu'au moment de l'acquittement | (choix) |
+
+Suite d'un acquittement accepté, selon le sélecteur :
+
+| Sélecteur | Suite | Étiquette |
+|---|---|---|
+| "auto" | Tout rouge, puis cycle auto | (choix) |
+| "manuel" | Attente du mode manuel. Le jaune clignotant continue. Le premier appui sur le pas à pas lance la première phase | (choix) |
+| "maintenance" | Mode maintenance. Le jaune clignotant continue | (choix) |
 
 Cas particulier du chien de garde : si le programme est bloqué, ce n'est plus lui qui peut faire clignoter les feux. Un circuit indépendant devra prendre le relais. Ce point relève du matériel et reste à préciser.
 
@@ -265,18 +275,17 @@ Comportements à décider :
 
 | N° | Point | Section |
 |---|---|---|
-| 1 | Sortie d'un défaut général quand le sélecteur est sur "manuel" ou "maintenance" | 7 |
-| 2 | Fin de la marche sur batterie : retour du courant, batterie vide | 8 |
-| 3 | Circuit indépendant pour le chien de garde | 7 |
+| 1 | Fin de la marche sur batterie : retour du courant, batterie vide | 8 |
+| 2 | Circuit indépendant pour le chien de garde | 7 |
 
 Valeurs à fixer :
 
 | N° | Valeur | Section |
 |---|---|---|
-| 4 | Seuils de durée et de tension pour le passage en dégradé sur batterie | 8 |
-| 5 | Durée du tout rouge avant reprise | 10 |
-| 6 | Durée de stabilité du sélecteur | 9 |
-| 7 | Durée du jaune clignotant de démarrage | 9 |
+| 3 | Seuils de durée et de tension pour le passage en dégradé sur batterie | 8 |
+| 4 | Durée du tout rouge avant reprise | 10 |
+| 5 | Durée de stabilité du sélecteur | 9 |
+| 6 | Durée du jaune clignotant de démarrage | 9 |
 
 Évolution prévue, hors points ouverts :
 
