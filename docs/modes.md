@@ -99,7 +99,9 @@ Ce diagramme ne montre pas la marche sur batterie : ses transitions restent à p
 
 Le carrefour enchaîne ses phases tout seul.
 
-Le détail du cycle (quel feu pour quelle voie, durées, capteurs) fera l'objet d'un document séparé, `docs/cycle.md`.
+Le détail du cycle (quel feu pour quelle voie, phases, durées) est dans [`cycle.md`](cycle.md).
+
+Toutes les durées citées dans ce document sont des paramètres. Leurs valeurs par défaut sont réunies dans `cycle.md`, section 5.
 
 ## 5. Mode manuel
 
@@ -219,7 +221,7 @@ Fin de la marche sur batterie (retour du courant, batterie vide) : **à précise
 |---|---|
 | Un seul sélecteur à 3 positions, dans cet ordre : "manuel", "auto", "maintenance" | (choix) |
 | "auto" est au milieu : depuis "auto", chaque autre mode est à un cran, sans en traverser un troisième | (choix) |
-| Une position n'est prise en compte que si elle reste stable pendant un temps donné. Durée : à préciser | (choix) |
+| Une position n'est prise en compte que si elle reste stable pendant un temps donné : 1 s par défaut | (choix) |
 | Un passage bref par une position intermédiaire est donc ignoré | (choix) |
 
 Évolution prévue : verrouiller ce sélecteur par une clé, pour réserver la commande aux agents habilités comme le demande l'IISR (art. 110 C.4).
@@ -248,7 +250,7 @@ Cas visés : premier allumage, retour du courant après une batterie vide, redé
 
 | Ordre | Feux | Étiquette |
 |---|---|---|
-| 1 | Jaune clignotant général pendant quelques secondes. Durée : à préciser | (choix) |
+| 1 | Jaune clignotant général pendant 10 s par défaut | (choix) |
 | 2 | Si le sélecteur est sur "auto" : tout rouge, puis cycle auto | (choix) |
 | 2 bis | Si le sélecteur est sur "manuel" ou "maintenance" : le jaune clignotant continue, sans tout rouge | (choix) |
 
@@ -265,7 +267,8 @@ Cas visés : premier allumage, retour du courant après une batterie vide, redé
 | Jaune clignotant : seul le feu du milieu clignote, les deux autres sont éteints | (IISR, art. 110 C.6) |
 | Rythme du clignotement : environ 1 s allumé, 1 s éteint | (IISR, art. 109-3) |
 | En fonctionnement normal, les couleurs se suivent sans chevauchement et sans période d'extinction | (IISR, art. 109-4) |
-| Toute reprise du cycle auto passe d'abord par un tout rouge de quelques secondes | (choix) |
+| Toute reprise du cycle auto passe d'abord par un tout rouge : 5 s par défaut | (choix) |
+| Toutes les durées sont des paramètres réglables. Leurs valeurs par défaut sont dans `cycle.md`, section 5 | (choix) |
 | Une horloge globale sert de base de temps à tout l'automate : elle cadence les passages d'un état à l'autre et compte le temps sur batterie | (choix) |
 | Cette horloge est un temps qui ne recule jamais et ne saute pas, indépendant de l'heure du jour | (choix) |
 
@@ -283,9 +286,6 @@ Valeurs à fixer :
 | N° | Valeur | Section |
 |---|---|---|
 | 3 | Seuils de durée et de tension pour le passage en dégradé sur batterie | 8 |
-| 4 | Durée du tout rouge avant reprise | 10 |
-| 5 | Durée de stabilité du sélecteur | 9 |
-| 6 | Durée du jaune clignotant de démarrage | 9 |
 
 Évolution prévue, hors points ouverts :
 
