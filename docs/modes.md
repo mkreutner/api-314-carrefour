@@ -45,21 +45,32 @@ Les termes du document :
 | Mode | Entrée | Feux | Sortie |
 |---|---|---|---|
 | **Auto** | Par défaut | Cycle normal | - |
-| **Manuel** | À préciser | Pas à pas, sécurités gardées par l'automate | À préciser |
+| **Manuel** | Sélecteur sur l'armoire | Jaune clignotant d'attente, puis pas à pas | Sélecteur + acquittement, tout rouge, cycle auto |
 | **Maintenance** | Sélecteur sur l'armoire | Jaune clignotant général | Sélecteur + acquittement, tout rouge, cycle auto |
 | **Défaut général** | Une des 4 causes de défaut | Jaune clignotant général | Acquittement, tout rouge, cycle auto |
 
 La marche sur batterie n'est pas un mode comme les autres : c'est un état de l'alimentation, décrit en section 8.
+
+Un seul sélecteur à 3 positions choisit le mode : "auto", "manuel", "maintenance". Manuel et maintenance ne peuvent donc jamais être actifs en même temps. (choix)
+
+Évolution prévue : verrouiller ce sélecteur par une clé, pour réserver la commande aux agents habilités comme le demande l'IISR (art. 110 C.4).
 
 Transitions décidées à ce jour :
 
 ```mermaid
 stateDiagram-v2
     state "Auto" as Auto
+    state "Manuel, attente" as ManuelAttente
+    state "Manuel, pas à pas" as ManuelPas
     state "Maintenance" as Maintenance
     state "Défaut général" as DefautGeneral
     state "Tout rouge" as ToutRouge
 
+    Auto --> ManuelAttente: sélecteur sur manuel
+    ManuelAttente --> ManuelPas: premier appui
+    ManuelPas --> ManuelPas: appui, phase suivante
+    ManuelAttente --> ToutRouge: sélecteur sur auto, puis acquittement
+    ManuelPas --> ToutRouge: sélecteur sur auto, puis acquittement
     Auto --> Maintenance: sélecteur sur maintenance
     Maintenance --> ToutRouge: sélecteur sur auto, puis acquittement
     Auto --> DefautGeneral: cause de défaut détectée
@@ -67,7 +78,7 @@ stateDiagram-v2
     ToutRouge --> Auto: fin de la temporisation
 ```
 
-Ce diagramme ne montre pas le mode manuel, ni la marche sur batterie, ni le démarrage : leurs transitions restent à préciser.
+Ce diagramme ne montre pas la marche sur batterie, ni le démarrage, ni les passages directs entre manuel, maintenance et défaut général : ces transitions restent à préciser.
 
 ## 4. Mode auto
 
@@ -79,15 +90,27 @@ Le détail du cycle (quel feu pour quelle voie, durées, capteurs) fera l'objet 
 
 Un agent fait avancer le carrefour pas à pas.
 
+### Déroulé
+
+| Étape | Action | Feux | Étiquette |
+|---|---|---|---|
+| Entrée | Sélecteur sur "manuel" | Le vert en cours est coupé dès que sa durée minimale est atteinte, puis jaune fixe, puis rouge de dégagement | (choix) |
+| Attente | Aucune | Jaune clignotant général | (choix) |
+| Prise en main | Premier appui de l'agent sur le bouton | Tout rouge, puis première phase | (choix) |
+| Pas à pas | Un appui sur le bouton | Phase suivante | (choix) |
+| Demande de sortie | Sélecteur sur "auto" | Rien ne change tant que l'acquittement n'est pas donné | (choix) |
+| Sortie | Appui sur le bouton d'acquittement | Si une phase est en cours, elle se termine au plus court. Puis tout rouge, puis cycle auto depuis la première phase | (choix) |
+
+Pendant l'attente au jaune clignotant, les feux ne règlent plus le carrefour : le code de la route s'applique, avec la priorité à droite ou la signalisation horizontale et verticale en place.
+
+### Sécurités
+
 | Règle | Étiquette |
 |---|---|
-| Un appui sur le bouton fait passer à la phase suivante du cycle | (choix) |
 | L'automate garde la main sur les jaunes fixes et les rouges de dégagement : l'agent ne peut pas les raccourcir ni les sauter | (choix) |
 | La commande manuelle ne peut pas descendre sous la durée minimale du vert | (IISR, art. 110 C.4) |
-
-Entrée dans le mode : **à préciser**.
-
-Sortie du mode : **à préciser**.
+| On ne passe jamais du vert au jaune clignotant d'un coup : jaune fixe et rouge de dégagement d'abord | (choix) |
+| Remettre le sélecteur sur "auto" ne suffit pas : sans acquittement, le carrefour reste dans l'état où il est | (choix) |
 
 ## 6. Mode maintenance
 
@@ -95,7 +118,7 @@ Un technicien intervient sur l'armoire ou sur un feu.
 
 | Étape | Action | Feux | Étiquette |
 |---|---|---|---|
-| Entrée | Sélecteur de l'armoire sur "maintenance" | Jaune clignotant général | (choix) |
+| Entrée | Sélecteur sur "maintenance" | Jaune clignotant général | (choix) |
 | Sortie | Sélecteur sur "auto", puis appui sur le bouton d'acquittement | Tout rouge | (choix) |
 | Reprise | Automatique à la fin du tout rouge | Cycle auto | (choix) |
 
@@ -163,13 +186,19 @@ Fin de la marche sur batterie (retour du courant, batterie vide) : **à précise
 
 | N° | Point | Section |
 |---|---|---|
-| 1 | Entrée et sortie du mode manuel | 5 |
-| 2 | Fin de la marche sur batterie : retour du courant, batterie vide | 8 |
-| 3 | Seuils de durée et de tension pour le passage en dégradé sur batterie | 8 |
-| 4 | Durée du tout rouge avant reprise | 9 |
-| 5 | Priorités entre modes : que se passe-t-il si un défaut survient en manuel ou en maintenance ? | 3 |
+| 1 | Fin de la marche sur batterie : retour du courant, batterie vide | 8 |
+| 2 | Seuils de durée et de tension pour le passage en dégradé sur batterie | 8 |
+| 3 | Durée du tout rouge avant reprise | 9 |
+| 4 | Priorités entre modes : que se passe-t-il si un défaut survient en manuel ou en maintenance ? | 3 |
+| 5 | Passages directs par le sélecteur : de manuel à maintenance, et inversement | 3 |
 | 6 | Séquence au démarrage de l'automate | 3 |
 | 7 | Circuit indépendant pour le chien de garde | 7 |
+
+Évolution prévue, hors points ouverts :
+
+| Évolution | Section |
+|---|---|
+| Verrouillage du sélecteur de mode par une clé | 3 |
 
 ## 11. Référence
 
